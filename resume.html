@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume & Activities // Dylan Wolpov</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pine: {
+                            950: '#0E1815',
+                            900: '#15221E',
+                            800: '#1F332D',
+                            700: '#253831',
+                        },
+                        sage: {
+                            100: '#E8ECE9',
+                            300: '#A3B18A',
+                            400: '#88A082',
+                        },
+                        rust: {
+                            400: '#E07A5F',
+                            500: '#D4A373',
+                        },
+                        cream: {
+                            50: '#FAF7F2',
+                            200: '#E8ECE9',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0E1815; }
+        ::-webkit-scrollbar-thumb { background: #253831; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #88A082; }
+        .topo-bg {
+            background-image: radial-gradient(rgba(136, 160, 130, 0.08) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-pine-950 text-cream-50 font-sans antialiased selection:bg-sage-400 selection:text-pine-950 min-h-screen flex flex-col topo-bg">
+
+    <!-- NAVBAR -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-pine-950/85 border-b border-pine-700/60 transition-all duration-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2 group">
+                <div class="p-1.5 rounded-lg bg-pine-900 border border-pine-700 text-sage-300 group-hover:border-sage-400/50 transition-colors">
+                    <i data-lucide="trees" class="w-5 h-5"></i>
+                </div>
+                <span class="font-bold text-lg tracking-tight text-cream-50 group-hover:text-sage-300 transition-colors">
+                    Dylan Wolpov <span class="text-sage-400 font-mono text-xs ml-1">// Resume & Activities</span>
+                </span>
+            </a>
+
+            <nav class="flex items-center gap-6 text-sm font-medium text-cream-200">
+                <a href="index.html" class="hover:text-sage-300 transition-colors flex items-center gap-1.5">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-sage-400"></i> Back to Main Site
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 space-y-12 py-10">
+
+        <!-- HEADER TITLE -->
+        <div class="border-b border-pine-700/60 pb-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pine-900/90 border border-pine-700 text-xs text-sage-300 font-mono mb-3">
+                <i data-lucide="file-text" class="w-3.5 h-3.5 text-rust-500"></i>
+                <span>Dylan Wolpov • Pascack Hills High School</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold text-cream-50">Resume, Clubs & Activities</h1>
+            <p class="text-cream-200 text-sm mt-2 max-w-2xl">
+                A complete overview of my high school education, computer science background, school clubs, and activities outside of coding.
+            </p>
+        </div>
+
+        <!-- 1. EDUCATION -->
+        <section class="bg-pine-900 border border-pine-700 rounded-xl p-6 space-y-3">
+            <h2 class="text-lg font-bold text-cream-50 flex items-center gap-2 border-b border-pine-700 pb-3">
+                <i data-lucide="graduation-cap" class="w-5 h-5 text-sage-400"></i> Education
+            </h2>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center">
+                <div>
+                    <h3 class="font-bold text-cream-50 text-base">Pascack Hills High School</h3>
+                    <p class="text-xs text-cream-200">Montvale, NJ</p>
+                </div>
+                <div class="mt-2 sm:mt-0 font-mono text-xs text-rust-500 bg-pine-950 px-3 py-1 rounded border border-pine-700">
+                    Expected Graduation: June 2026
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. SCHOOL CLUBS & EXTRACURRICULARS -->
+        <section class="space-y-4">
+            <h2 class="text-xl font-bold text-cream-50 flex items-center gap-2">
+                <i data-lucide="users" class="w-5 h-5 text-rust-500"></i> School Clubs & Extracurriculars
+            </h2>
+            <div id="clubs-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Dynamically populated from CLUBS_DATA array -->
+            </div>
+        </section>
+
+        <!-- 3. CS SKILLS & COURSEWORK -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Classes -->
+            <div class="bg-pine-900 border border-pine-700 rounded-xl p-6 space-y-3">
+                <h2 class="text-base font-bold text-cream-50 flex items-center gap-2 border-b border-pine-700 pb-3">
+                    <i data-lucide="book-open" class="w-4 h-4 text-sage-400"></i> Relevant Classes
+                </h2>
+                <div id="courses-container" class="flex flex-wrap gap-2">
+                    <!-- Dynamically populated from COURSES_DATA -->
+                </div>
+            </div>
+
+            <!-- Coding Skills -->
+            <div class="bg-pine-900 border border-pine-700 rounded-xl p-6 space-y-3">
+                <h2 class="text-base font-bold text-cream-50 flex items-center gap-2 border-b border-pine-700 pb-3">
+                    <i data-lucide="code" class="w-4 h-4 text-sage-400"></i> Technical Skills
+                </h2>
+                <div id="skills-container" class="flex flex-wrap gap-2">
+                    <!-- Dynamically populated from SKILLS_DATA -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. OUTSIDE OF CODING / HOBBIES -->
+        <section class="space-y-4">
+            <h2 class="text-xl font-bold text-cream-50 flex items-center gap-2">
+                <i data-lucide="trees" class="w-5 h-5 text-sage-400"></i> Outside of Coding
+            </h2>
+            <div id="activities-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Dynamically populated from ACTIVITIES_DATA -->
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-pine-700/60 bg-pine-950 py-6 text-center text-xs text-cream-200">
+        <p>© 2026 Dylan Wolpov • <a href="index.html" class="text-sage-300 hover:underline">Back to Main Portfolio</a></p>
+    </footer>
+
+    <!-- EASY-TO-EDIT CODE ARRAYS BELOW -->
+    <script>
+        /* ============================================================================
+         * EDIT YOUR RESUME & CLUBS DATA HERE IN CODE
+         * ============================================================================ */
+
+        // 1. School Clubs
+        const CLUBS_DATA = [
+            {
+                name: "DECA",
+                role: "Executive",
+                years: "2023 - Present",
+                description: "Helped lead chapter prep for business and entrepreneurship competitions while qualifying for New Jersey State finals twice. Reached the ICDC International competition as a freshman."
+            },
+            {
+                name: "River Bend Angler 501(c)(3)",
+                role: "Founder",
+                years: "2023 - Present",
+                description: "Founded a fly-fishing media and conservation non-profit producing 150+ instructional videos with 2M+ views and 8,000+ followers. Hand-ties and sells custom flies nationwide to raise thousands of dollars for Trout Unlimited."
+            },
+            {
+                 name: "Golf Team",
+                role: "Varsity",
+                years: "2023 - Present",
+                description: "Competes in high school varsity match play, focusing on team scoring strategy, course management, and individual game consistency."
+            },
+            {
+                 name: "PHHS Wharton Investment Competition",
+                role: "Founder, Team Leader",
+                years: "2026 - Present",
+                description: "Introduced the Wharton Global High School Investment Competition to Pascack Hills and recruited a 6-member team. Leads portfolio strategy, asset allocation, and financial analysis for the 2026 competition."
+            },
+            {
+                 name: "Investment Club",
+                role: "Executive",
+                years: "2023 - Present",
+                description: "Helps lead meetings on stock market analysis, financial literacy, and portfolio management while coordinating student participation in investment competitions."
+            },
+            {
+                 name: "Harvest With a Heart 501(c)(3)",
+                role: "Executive",
+                years: "2023 - Present",
+                description: "Cultivates and sells homegrown tomato plants to local residents to combat food insecurity in Bergen County. Has raised thousands of dollars directly benefiting the Tri-Boro Food Pantry."
+            },
+            {
+                name: "Rock Band, Westwood Music Studios",
+                role: "Guitarist/Pianist",
+                years: "2022 - Present",
+                description: "Plays musician/ensemble roles in live rock showcases through Westwood Music Studios. Collaborates weekly on song arrangements, timing, and stage performance."
+            },
+            {
+                name: "Debate Team",
+                role: "Varsity",
+                years: "2024 - Present",
+                description: "Researches and argues policy issues across the North Jersey Debate League. Awarded 3rd Best Overall Speaker in the JV league and 2nd Best Speaker at regional competition."
+            }
+
+
+        ];
+
+        // 2. Relevant Classes
+        const COURSES_DATA = [
+            "AP Computer Science A",
+            "Computer Science Principles",
+            "Web Development",
+            "Data Structures Basics",
+            "Advanced Algebra & Math"
+        ];
+
+        // 3. Technical Skills
+        const SKILLS_DATA = [
+            "Java", "Python", "HTML", "CSS", "JavaScript", "Git & GitHub", "Visual Studio Code"
+        ];
+
+        // 4. Hobbies & Outside Activities
+        const ACTIVITIES_DATA = [
+            {
+                title: "Hiking & Backpacking",
+                icon: "mountain",
+                desc: "Exploring mountain trails and state parks throughout New Jersey and New York."
+            },
+            {
+                title: "Fly Fishing",
+                icon: "fish",
+                desc: "Spending time on local rivers trout fishing and outdoor exploring."
+            },
+            {
+                title: "Community & Outdoor Sports",
+                icon: "sun",
+                desc: "Participating in local outdoor recreation, sports, and community events."
+            }
+        ];
+
+        /* ============================================================================
+         * RENDER FUNCTIONS
+         * ============================================================================ */
+        window.addEventListener('DOMContentLoaded', () => {
+            renderClubs();
+            renderCourses();
+            renderSkills();
+            renderActivities();
+            lucide.createIcons();
+        });
+
+        function renderClubs() {
+            const container = document.getElementById('clubs-container');
+            container.innerHTML = CLUBS_DATA.map(club => `
+                <div class="bg-pine-900 border border-pine-700 rounded-xl p-5 space-y-2">
+                    <div class="flex justify-between items-start">
+                        <h3 class="font-bold text-cream-50 text-base">${club.name}</h3>
+                        <span class="text-xs font-mono text-rust-500">${club.years}</span>
+                    </div>
+                    <div class="text-xs text-sage-300 font-mono">${club.role}</div>
+                    <p class="text-xs text-cream-200 leading-relaxed">${club.description}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderCourses() {
+            const container = document.getElementById('courses-container');
+            container.innerHTML = COURSES_DATA.map(c => `
+                <span class="px-2.5 py-1 bg-pine-950 border border-pine-700 rounded text-xs font-mono text-cream-200">${c}</span>
+            `).join('');
+        }
+
+        function renderSkills() {
+            const container = document.getElementById('skills-container');
+            container.innerHTML = SKILLS_DATA.map(s => `
+                <span class="px-2.5 py-1 bg-pine-950 border border-pine-700 rounded text-xs font-mono text-sage-300">${s}</span>
+            `).join('');
+        }
+
+        function renderActivities() {
+            const container = document.getElementById('activities-container');
+            container.innerHTML = ACTIVITIES_DATA.map(act => `
+                <div class="bg-pine-900 border border-pine-700 rounded-xl p-5 space-y-2">
+                    <div class="flex items-center gap-2 text-sage-300">
+                        <i data-lucide="${act.icon}" class="w-4 h-4"></i>
+                        <h3 class="font-bold text-cream-50 text-sm">${act.title}</h3>
+                    </div>
+                    <p class="text-xs text-cream-200 leading-relaxed">${act.desc}</p>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

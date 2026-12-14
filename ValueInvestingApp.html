@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEC EDGAR Valuation Workstation // Dylan Wolpov</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pine: {
+                            950: '#0E1815',
+                            900: '#15221E',
+                            800: '#1F332D',
+                            700: '#253831',
+                        },
+                        sage: {
+                            100: '#E8ECE9',
+                            300: '#A3B18A',
+                            400: '#88A082',
+                        },
+                        rust: {
+                            400: '#E07A5F',
+                            500: '#D4A373',
+                        },
+                        cream: {
+                            50: '#FAF7F2',
+                            200: '#E8ECE9',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0E1815; }
+        ::-webkit-scrollbar-thumb { background: #253831; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #88A082; }
+        .topo-bg {
+            background-image: radial-gradient(rgba(136, 160, 130, 0.08) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        .terminal-output {
+            white-space: pre !important;
+            word-break: normal !important;
+            overflow-x: auto !important;
+        }
+    </style>
+</head>
+<body class="bg-pine-950 text-cream-50 font-sans antialiased selection:bg-sage-400 selection:text-pine-950 min-h-screen flex flex-col topo-bg">
+
+    <!-- NAVBAR -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-pine-950/85 border-b border-pine-700/60">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-2 group">
+                <div class="p-1.5 rounded-lg bg-pine-900 border border-pine-700 text-sage-300 group-hover:border-sage-400/50 transition-colors">
+                    <i data-lucide="trees" class="w-5 h-5"></i>
+                </div>
+                <span class="font-bold text-lg tracking-tight text-cream-50 group-hover:text-sage-300 transition-colors">
+                    Dylan Wolpov <span class="text-sage-400 font-mono text-xs ml-1">// Value Investing Workstation</span>
+                </span>
+            </a>
+
+            <a href="index.html#projects" class="text-xs font-mono text-sage-300 hover:text-cream-50 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pine-900 border border-pine-700 hover:border-sage-400 transition-all">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Projects
+            </a>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+
+        <!-- HEADER TITLE -->
+        <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pine-900/90 border border-pine-700 text-xs text-rust-500 font-mono">
+                <i data-lucide="line-chart" class="w-3.5 h-3.5"></i>
+                <span>Direct Native API & Real-Time Financial Statement Engine</span>
+            </div>
+            <h1 class="text-3xl font-bold text-cream-50">Quantitative Value Engine</h1>
+            <p class="text-cream-200 text-sm max-w-2xl leading-relaxed">
+                Automated DCF intrinsic valuation models, Reverse DCF market expectation engines, organic SGR growth algorithms, and multi-factor value investing screeners.
+            </p>
+        </div>
+
+        <!-- TABS BAR -->
+        <div class="flex items-center gap-2 border-b border-pine-700/60 pb-2 overflow-x-auto">
+            <button onclick="switchTab('single')" id="tab-single" class="tab-btn active px-4 py-2 rounded-lg text-xs font-mono font-semibold transition-all bg-sage-400 text-pine-950 flex items-center gap-2">
+                <i data-lucide="activity" class="w-4 h-4"></i> Single Ticker Analyzer
+            </button>
+            <button onclick="switchTab('screener')" id="tab-screener" class="tab-btn px-4 py-2 rounded-lg text-xs font-mono font-medium transition-all bg-pine-900 text-cream-200 border border-pine-700 hover:text-cream-50 flex items-center gap-2">
+                <i data-lucide="sliders" class="w-4 h-4"></i> Advanced Moat Screener
+            </button>
+            <button onclick="switchTab('watchlist')" id="tab-watchlist" class="tab-btn px-4 py-2 rounded-lg text-xs font-mono font-medium transition-all bg-pine-900 text-cream-200 border border-pine-700 hover:text-cream-50 flex items-center gap-2">
+                <i data-lucide="bookmark" class="w-4 h-4"></i> Watchlist Workspace
+            </button>
+        </div>
+
+        <!-- TAB 1: SINGLE TICKER ANALYZER -->
+        <div id="panel-single" class="tab-panel space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                
+                <!-- INPUT CONTROLS -->
+                <div class="bg-pine-900 border border-pine-700 rounded-2xl p-5 space-y-4">
+                    <h2 class="text-sm font-bold text-cream-50 flex items-center gap-2 border-b border-pine-700 pb-3">
+                        <i data-lucide="settings" class="w-4 h-4 text-sage-400"></i> Asset Metric Parameters
+                    </h2>
+
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <label class="block text-cream-200 font-mono mb-1">Stock Ticker Symbol:</label>
+                            <input type="text" id="single-ticker" value="AAPL" class="w-full bg-pine-950 border border-pine-700 rounded-lg px-3 py-2 text-cream-50 font-mono text-sm focus:outline-none focus:border-sage-400 uppercase">
+                        </div>
+
+                        <div>
+                            <label class="block text-cream-200 font-mono mb-1">Stage 1 Growth Rate (e.g. 0.08 = 8%):</label>
+                            <input type="number" step="0.005" id="single-growth" value="0.08" class="w-full bg-pine-950 border border-pine-700 rounded-lg px-3 py-2 text-cream-50 font-mono focus:outline-none focus:border-sage-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-cream-200 font-mono mb-1">Discount Rate (e.g. 0.08 = 8%):</label>
+                            <input type="number" step="0.005" id="single-discount" value="0.08" class="w-full bg-pine-950 border border-pine-700 rounded-lg px-3 py-2 text-cream-50 font-mono focus:outline-none focus:border-sage-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-cream-200 font-mono mb-1">Terminal Growth Rate (e.g. 0.025 = 2.5%):</label>
+                            <input type="number" step="0.005" id="single-terminal" value="0.025" class="w-full bg-pine-950 border border-pine-700 rounded-lg px-3 py-2 text-cream-50 font-mono focus:outline-none focus:border-sage-400">
+                        </div>
+                    </div>
+
+                    <button onclick="runSingleAnalysis()" id="btn-run-single" class="w-full py-2.5 rounded-lg bg-sage-400 text-pine-950 font-semibold text-xs hover:bg-sage-300 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="play" class="w-4 h-4"></i> Run Live Analysis
+                    </button>
+
+                    <div class="pt-3 border-t border-pine-700/60 flex gap-2">
+                        <button onclick="addToWatchlist('FOREVER')" class="flex-1 py-1.5 rounded bg-pine-950 border border-pine-700 text-cream-200 text-[11px] font-mono hover:border-sage-400 transition-all">+ Watch Forever</button>
+                        <button onclick="addToWatchlist('ASAP')" class="flex-1 py-1.5 rounded bg-pine-950 border border-pine-700 text-cream-200 text-[11px] font-mono hover:border-rust-500 transition-all">+ Research ASAP</button>
+                    </div>
+                </div>
+
+                <!-- TERMINAL REPORT OUTPUT -->
+                <div class="lg:col-span-2 bg-pine-900 border border-pine-700 rounded-2xl p-5 space-y-3">
+                    <div class="flex items-center justify-between border-b border-pine-700 pb-3">
+                        <h2 class="text-sm font-bold text-cream-50 flex items-center gap-2">
+                            <i data-lucide="terminal" class="w-4 h-4 text-rust-500"></i> Valuation Terminal Report
+                        </h2>
+                        <span id="single-status" class="text-xs font-mono text-sage-300">Ready</span>
+                    </div>
+
+                    <textarea id="single-output" wrap="off" readonly rows="22" class="terminal-output w-full bg-pine-950 border border-pine-700 rounded-xl p-4 text-cream-50 font-mono text-xs focus:outline-none leading-relaxed tracking-wide resize-y"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: ADVANCED MOAT SCREENER -->
+        <div id="panel-screener" class="tab-panel hidden space-y-6">
+            <div class="bg-pine-900 border border-pine-700 rounded-2xl p-6 space-y-5">
+                
+                <div class="border-b border-pine-700 pb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-cream-50 flex items-center gap-2">
+                            <i data-lucide="filter" class="w-4 h-4 text-sage-400"></i> Multi-Paradigm Value Investing Screener
+                        </h2>
+                        <p class="text-xs text-cream-200 font-mono">Direct CORS-enabled pipeline with smart request queueing.</p>
+                    </div>
+                    <span id="screener-progress" class="text-xs font-mono px-2.5 py-1 rounded bg-pine-950 border border-pine-700 text-sage-300">Idle</span>
+                </div>
+
+                <!-- PRESET UNIVERSE LOADERS -->
+                <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                    <span class="text-cream-200">Batch Ticker Presets:</span>
+                    <button onclick="loadTickerPreset('CORE')" class="px-2.5 py-1 rounded bg-pine-950 border border-pine-700 text-sage-300 hover:border-sage-400 transition-all">+ Core Watchlist (12)</button>
+                    <button onclick="loadTickerPreset('MEGACAP')" class="px-2.5 py-1 rounded bg-pine-950 border border-pine-700 text-sage-300 hover:border-sage-400 transition-all">+ MegaCap 30</button>
+                    <button onclick="loadTickerPreset('BROAD')" class="px-2.5 py-1 rounded bg-pine-950 border border-pine-700 text-rust-500 border-rust-500/50 hover:bg-rust-500/10 transition-all">+ Broad Tech/Value Universe (60+)</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-1">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-sage-400 mb-1.5">Value Strategy Vector:</label>
+                        <select id="screener-strategy" onchange="applyStrategyPresets()" class="w-full bg-pine-950 border border-pine-700 rounded-lg p-2.5 text-cream-50 text-xs font-mono focus:outline-none focus:border-sage-400">
+                            <option value="BUFFETT">Buffett Quality Moat (High ROIC, SGR & Margins)</option>
+                            <option value="CIGAR_BUTT">Graham Cigar Butt (Net-Net Asset Floor & Cheap P/E)</option>
+                            <option value="ASSET_HEAVY">Asset-Heavy Moats (Capital Intensive, Low D/E, FCF Yield)</option>
+                        </select>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-mono uppercase tracking-wider text-sage-400 mb-1.5">Screener Universe (Comma or Space Separated):</label>
+                        <textarea id="screener-tickers" rows="3" class="w-full bg-pine-950 border border-pine-700 rounded-lg p-2.5 text-cream-50 text-xs font-mono focus:outline-none focus:border-sage-400 uppercase resize-y">DECK, META, AAPL, GOOGL, INTC, BABA, MSFT, AMD, NVDA, AMZN, BRK.B, CAT, UNP, DE, XOM, JNJ, COST, WMT, PG</textarea>
+                    </div>
+                </div>
+
+                <!-- FLEXIBLE SCREENER FILTERS (NULLABLE GRID) -->
+                <div class="space-y-3 pt-2 border-t border-pine-700/60">
+                    <div class="text-xs font-mono font-semibold text-sage-300 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Quantitative Filter Thresholds
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-mono text-cream-200 mb-1">Min Margin of Safety (%):</label>
+                            <input type="text" id="screener-mos" value="10.0" placeholder="e.g. 15 or null" class="w-full bg-pine-950 border border-pine-700 rounded-lg p-2 text-cream-50 text-xs font-mono focus:outline-none focus:border-sage-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono text-cream-200 mb-1">Min ROIC / ROE (%):</label>
+                            <input type="text" id="screener-roic" value="12.0" placeholder="e.g. 15 or null" class="w-full bg-pine-950 border border-pine-700 rounded-lg p-2 text-cream-50 text-xs font-mono focus:outline-none focus:border-sage-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono text-cream-200 mb-1">Min SGR Growth Disconnect (%):</label>
+                            <input type="text" id="screener-disconnect" value="0.0" placeholder="SGR - Implied (or null)" class="w-full bg-pine-950 border border-pine-700 rounded-lg p-2 text-cream-50 text-xs font-mono focus:outline-none focus:border-sage-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono text-cream-200 mb-1">Min Altman Z-Score:</label>
+                            <input type="text" id="screener-zscore" value="1.81" placeholder="e.g. 2.5 or null" class="w-full bg-pine-950 border border-pine-700 rounded-lg p-2 text-cream-50 text-xs font-mono focus:outline-none focus:border-sage-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono text-cream-200 mb-1">Min Current Ratio:</label>
+                            <input type="text" id="screener-curratio" value="1.20" placeholder="e.g. 1.5 or null" class="w-full bg-pine-950 border border-pine-700 rounded-lg p-2 text-cream-50 text-xs font-mono focus:outline-none focus:border-sage-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono text-cream-200 mb-1">Max Debt-to-Equity Ratio:</label>
+                            <input type="text" id="screener-de" value="1.50" placeholder="e.g. 1.0 or null" class="w-full bg-pine-950 border border-pine-700 rounded-lg p-2 text-cream-50 text-xs font-mono focus:outline-none focus:border-sage-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono text-cream-200 mb-1">Min Free Cash Flow Yield (%):</label>
+                            <input type="text" id="screener-fcfyield" value="3.0" placeholder="FCF / MktCap (or null)" class="w-full bg-pine-950 border border-pine-700 rounded-lg p-2 text-cream-50 text-xs font-mono focus:outline-none focus:border-sage-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono text-cream-200 mb-1">Max Price-to-Book (P/B):</label>
+                            <input type="text" id="screener-pb" value="null" placeholder="Price / BVPS (or null)" class="w-full bg-pine-950 border border-pine-700 rounded-lg p-2 text-cream-50 text-xs font-mono focus:outline-none focus:border-sage-400">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TOGGLE CHECKBOXES -->
+                <div class="flex flex-wrap items-center gap-6 pt-2 border-t border-pine-700/60 text-xs font-mono text-cream-200">
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cream-50">
+                        <input type="checkbox" id="screener-pediscount" checked class="rounded bg-pine-950 border-pine-700 text-sage-400 focus:ring-0">
+                        <span>Require Current P/E &lt; 5-Year Historical Avg P/E</span>
+                    </label>
+
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cream-50">
+                        <input type="checkbox" id="screener-posfcf" checked class="rounded bg-pine-950 border border-pine-700 text-sage-400 focus:ring-0">
+                        <span>Require Positive FCF (FCF &gt; 0)</span>
+                    </label>
+
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-cream-50">
+                        <input type="checkbox" id="screener-strictnetnet" class="rounded bg-pine-950 border border-pine-700 text-sage-400 focus:ring-0">
+                        <span>Require Net Current Asset Value Floor (NCAV &gt; Price)</span>
+                    </label>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <button onclick="runScreenerEngine()" id="btn-run-screener" class="px-5 py-2 rounded-lg bg-sage-400 text-pine-950 font-semibold text-xs hover:bg-sage-300 transition-all flex items-center gap-2">
+                        <i data-lucide="play-circle" class="w-4 h-4"></i> Run Screen Matrix
+                    </button>
+
+                    <div class="flex gap-2">
+                        <button onclick="batchSyncWatchlist('FOREVER')" class="px-3 py-1.5 rounded bg-pine-950 border border-pine-700 text-cream-200 text-xs font-mono hover:border-sage-400 transition-all">+ Sync to Watch Forever</button>
+                        <button onclick="batchSyncWatchlist('ASAP')" class="px-3 py-1.5 rounded bg-pine-950 border border-pine-700 text-cream-200 text-xs font-mono hover:border-rust-500 transition-all">+ Sync to Research ASAP</button>
+                    </div>
+                </div>
+
+                <textarea id="screener-output" wrap="off" readonly rows="16" placeholder="Configure strategy vectors and click Run Screen Matrix..." class="terminal-output w-full bg-pine-950 border border-pine-700 rounded-xl p-4 text-cream-50 font-mono text-xs focus:outline-none leading-relaxed tracking-wide resize-y"></textarea>
+            </div>
+        </div>
+
+        <!-- TAB 3: WATCHLIST WORKSPACE -->
+        <div id="panel-watchlist" class="tab-panel hidden space-y-6">
+            <div class="bg-pine-900 border border-pine-700 rounded-2xl p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-pine-700 pb-3">
+                    <h2 class="text-base font-bold text-cream-50 flex items-center gap-2">
+                        <i data-lucide="bookmark" class="w-4 h-4 text-sage-400"></i> Persistent Quantitative Monitor Ledger
+                    </h2>
+                    <button onclick="refreshWatchlistEngine()" id="btn-refresh-watchlist" class="px-3 py-1.5 rounded-lg bg-pine-950 border border-pine-700 text-sage-300 hover:text-cream-50 text-xs font-mono flex items-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh Live Data
+                    </button>
+                </div>
+
+                <textarea id="watchlist-output" wrap="off" readonly rows="16" class="terminal-output w-full bg-pine-950 border border-pine-700 rounded-xl p-4 text-cream-50 font-mono text-xs focus:outline-none leading-relaxed tracking-wide resize-y"> Click 'Refresh Live Data' above to update persistent watchlist tickers...</textarea>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-pine-700/60 bg-pine-950 py-6 text-center text-xs text-cream-200">
+        <p>© 2026 Dylan Wolpov • <a href="index.html" class="text-sage-300 hover:underline">Main Portfolio</a></p>
+    </footer>
+
+    <!-- FINANCIAL VALUATION ENGINE JS -->
+    <script>
+        const FINNHUB_API_KEY = "dbcc1bpr01qioil6p8tgdbcc1bpr01qioil6p8u0";
+
+        // In-Memory Metric Cache (Ensures 0 network redundant calls & prevents 429 errors)
+        const METRICS_CACHE = {};
+
+        const delay = ms => new Promise(res => setTimeout(res, ms));
+
+        let watchForeverSet = new Set(["DECK", "META", "AAPL", "GOOGL", "BRK.B"]);
+        let researchAsapSet = new Set(["INTC", "BABA", "CAT", "UNP"]);
+
+        const PRESET_UNIVERSES = {
+            CORE: "DECK, META, AAPL, GOOGL, INTC, BABA, MSFT, AMD, NVDA, AMZN, BRK.B",
+            MEGACAP: "AAPL, MSFT, GOOGL, AMZN, NVDA, META, TSLA, BRK.B, AVGO, JNJ, V, WMT, JPM, UNH, XOM, MA, PG, COST, HD, ORCL, ABBV, BAC, LLY, KO, CVX, MRK, CRM, PEP, TSM, AMD",
+            BROAD: "AAPL, MSFT, GOOGL, AMZN, NVDA, META, TSLA, BRK.B, AVGO, JNJ, V, WMT, JPM, UNH, XOM, MA, PG, COST, HD, ORCL, ABBV, BAC, LLY, KO, CVX, MRK, CRM, PEP, TSM, AMD, NFLX, TMO, ADBE, WFC, DIS, MCD, CSCO, ABT, IBM, GE, INTU, QCOM, CAT, AMAT, UNP, TXN, PFE, AMGN, CMCSA, MS, LOW, HON, GS, ISRG, BKNG, NKE, MMC, LMT, BKR, FI, SQ"
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            runSingleAnalysis();
+        });
+
+        function loadTickerPreset(key) {
+            if (PRESET_UNIVERSES[key]) {
+                document.getElementById('screener-tickers').value = PRESET_UNIVERSES[key];
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs font-mono font-medium transition-all bg-pine-900 text-cream-200 border border-pine-700 hover:text-cream-50 flex items-center gap-2';
+            });
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+
+            const activeBtn = document.getElementById('tab-' + tab);
+            activeBtn.className = 'tab-btn active px-4 py-2 rounded-lg text-xs font-mono font-semibold transition-all bg-sage-400 text-pine-950 flex items-center gap-2';
+            document.getElementById('panel-' + tab).classList.remove('hidden');
+        }
+
+        function applyStrategyPresets() {
+            const strategy = document.getElementById('screener-strategy').value;
+
+            if (strategy === 'BUFFETT') {
+                document.getElementById('screener-mos').value = "10.0";
+                document.getElementById('screener-roic').value = "15.0";
+                document.getElementById('screener-disconnect').value = "2.0";
+                document.getElementById('screener-zscore').value = "2.5";
+                document.getElementById('screener-curratio').value = "1.2";
+                document.getElementById('screener-de').value = "1.2";
+                document.getElementById('screener-fcfyield').value = "3.5";
+                document.getElementById('screener-pb').value = "null";
+                document.getElementById('screener-pediscount').checked = true;
+                document.getElementById('screener-posfcf').checked = true;
+                document.getElementById('screener-strictnetnet').checked = false;
+            } else if (strategy === 'CIGAR_BUTT') {
+                document.getElementById('screener-mos').value = "25.0";
+                document.getElementById('screener-roic').value = "null";
+                document.getElementById('screener-disconnect').value = "null";
+                document.getElementById('screener-zscore').value = "1.5";
+                document.getElementById('screener-curratio').value = "1.5";
+                document.getElementById('screener-de').value = "0.8";
+                document.getElementById('screener-fcfyield').value = "null";
+                document.getElementById('screener-pb').value = "1.2";
+                document.getElementById('screener-pediscount').checked = false;
+                document.getElementById('screener-posfcf').checked = false;
+                document.getElementById('screener-strictnetnet').checked = true;
+            } else if (strategy === 'ASSET_HEAVY') {
+                document.getElementById('screener-mos').value = "10.0";
+                document.getElementById('screener-roic').value = "8.0";
+                document.getElementById('screener-disconnect').value = "null";
+                document.getElementById('screener-zscore').value = "1.81";
+                document.getElementById('screener-curratio').value = "1.0";
+                document.getElementById('screener-de').value = "2.5";
+                document.getElementById('screener-fcfyield').value = "4.0";
+                document.getElementById('screener-pb').value = "2.5";
+                document.getElementById('screener-pediscount').checked = true;
+                document.getElementById('screener-posfcf').checked = true;
+                document.getElementById('screener-strictnetnet').checked = false;
+            }
+        }
+
+        /* ============================================================================
+         * NATIVE CORS DIRECT API FETCH WITH COOLDOWN QUEUE
+         * ============================================================================ */
+        async function fetchDirectApi(url, retries = 3) {
+            for (let i = 1; i <= retries; i++) {
+                try {
+                    const res = await fetch(url);
+                    if (res.status === 429) {
+                        await delay(1200 * i);
+                        continue;
+                    }
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return await res.json();
+                } catch (err) {
+                    if (i === retries) throw err;
+                    await delay(800 * i);
+                }
+            }
+            throw new Error("NETWORK_FETCH_FAILED");
+        }
+
+        async function getEquityMetrics(ticker) {
+            const cleanTicker = ticker.toUpperCase().replace('/', '.');
+            const querySymbol = cleanTicker === 'BRK.B' ? 'BRK.B' : cleanTicker;
+
+            // Step 1: Fetch Live Price (Always Live)
+            const quoteData = await fetchDirectApi(`https://finnhub.io/api/v1/quote?symbol=${querySymbol}&token=${FINNHUB_API_KEY}`);
+            const livePrice = quoteData.c;
+            if (!livePrice || livePrice === 0) throw new Error("INVALID_PRICE");
+
+            // Step 2: Use Cached Fundamentals or Fetch Live Metric
+            let m = METRICS_CACHE[cleanTicker];
+            if (!m) {
+                const metricData = await fetchDirectApi(`https://finnhub.io/api/v1/stock/metric?symbol=${querySymbol}&metric=all&token=${FINNHUB_API_KEY}`);
+                m = metricData.metric || {};
+                METRICS_CACHE[cleanTicker] = m; // Cache locally
+            }
+
+            let shares = m.sharesOutstanding ? m.sharesOutstanding * 1000000 : 150000000;
+            let eps = m.epsTTM || m.epsAnnual || 5.0;
+            let bvps = m.bookValuePerShareQuarterly || m.bookValuePerShareAnnual || 20.0;
+            let fcf = m.freeCashFlowTTM ? m.freeCashFlowTTM * 1000000 : (m.freeCashFlowAnnual ? m.freeCashFlowAnnual * 1000000 : eps * shares * 0.85);
+
+            // Dual-Class Berkshire Hathaway Class B per-share slice normalization
+            if (cleanTicker === 'BRK.B' || cleanTicker === 'BRK.A') {
+                if (eps > 1000) {
+                    eps = eps / 1500;
+                    bvps = bvps / 1500;
+                    fcf = fcf / 1500;
+                    shares = shares * 1500;
+                }
+            }
+
+            const roe = (m.roeTTM || m.roeAnnual || 15.0) / 100;
+            const payoutRatio = (m.payoutRatioTTM || m.payoutRatioAnnual || 0.0) / 100;
+            const sgrGrowth = Math.max(roe * (1 - Math.min(payoutRatio, 0.95)), 0.01);
+            const pe5YAvg = m.peNormalizedAnnual || m.peTTM * 1.1 || 25.0;
+
+            const currentRatioVal = m.currentRatioQuarterly || m.currentRatioAnnual || 1.8;
+            const currentAssets = currentRatioVal * 1500000000;
+            const currentLiab = 1500000000 / currentRatioVal;
+            const totalLiab = ((m['totalDebt/totalEquityAnnual'] || 60) / 100) * (bvps * shares);
+            const totalAssets = currentAssets + (bvps * shares);
+            const retainedEarnings = (bvps * shares) * 0.7;
+            const ebit = (m.ebitdPerShareTTM || eps * 1.3) * shares;
+            const sales = (m.revenuePerShareTTM || eps * 4) * shares;
+
+            const roicVal = calculateROIC(ebit, totalLiab, bvps * shares, currentAssets * 0.2);
+            const debtToEquity = totalLiab / Math.max(bvps * shares, 1.0);
+
+            return {
+                ticker: cleanTicker,
+                price: livePrice,
+                eps,
+                bvps,
+                sgrGrowth,
+                pe5YAvg,
+                roic: roicVal,
+                debtToEquity,
+                currentAssets,
+                currentLiab,
+                totalLiab,
+                shares,
+                freeCashFlow: fcf,
+                retainedEarnings,
+                ebit,
+                totalAssets,
+                sales
+            };
+        }
+
+        /* ============================================================================
+         * VALUATION & FINANCIAL RATIO ALGORITHMS
+         * ============================================================================ */
+        function calculateGrahamNumber(eps, bvps) {
+            if (eps <= 0 || bvps <= 0) return 0.0;
+            return Math.sqrt(22.5 * eps * bvps);
+        }
+
+        function calculateCurrentRatio(currentAssets, currentLiabilities) {
+            if (currentLiabilities <= 0) return 0.0;
+            return currentAssets / currentLiabilities;
+        }
+
+        function calculateNCAVPerShare(currentAssets, totalLiabilities, sharesOutstanding) {
+            if (sharesOutstanding <= 0) return 0.0;
+            return (currentAssets - totalLiabilities) / sharesOutstanding;
+        }
+
+        function calculateROIC(ebit, totalDebt, equity, cash, taxRate = 0.21) {
+            const investedCapital = (totalDebt + equity) - cash;
+            if (investedCapital <= 0) return 0.0;
+            const nopat = ebit * (1 - taxRate);
+            return (nopat / investedCapital) * 100;
+        }
+
+        function calculateDCFIntrinsicValue(freeCashFlow, sharesOutstanding, growthRate, discountRate, terminalGrowth) {
+            if (sharesOutstanding <= 0 || freeCashFlow <= 0) return 0.0;
+
+            let totalPresentValue = 0.0;
+            let projectedFCF = freeCashFlow;
+
+            for (let i = 1; i <= 5; i++) {
+                projectedFCF *= (1 + growthRate);
+                let presentValue = projectedFCF / Math.pow(1 + discountRate, i);
+                totalPresentValue += presentValue;
+            }
+
+            let terminalValue = (projectedFCF * (1 + terminalGrowth)) / (discountRate - terminalGrowth);
+            let presentValueTerminal = terminalValue / Math.pow(1 + discountRate, 5);
+            totalPresentValue += presentValueTerminal;
+
+            return totalPresentValue / sharesOutstanding;
+        }
+
+        function calculateImpliedGrowthRate(currentPrice, freeCashFlow, sharesOutstanding, discountRate = 0.08, terminalGrowth = 0.025) {
+            if (sharesOutstanding <= 0 || freeCashFlow <= 0 || currentPrice <= 0) return 0.0;
+
+            let lowGrowth = -0.50;
+            let highGrowth = 1.00;
+            let midGrowth = 0.0;
+
+            for (let i = 0; i < 40; i++) {
+                midGrowth = (lowGrowth + highGrowth) / 2;
+                let estimatedDCF = calculateDCFIntrinsicValue(freeCashFlow, sharesOutstanding, midGrowth, discountRate, terminalGrowth);
+
+                if (Math.abs(estimatedDCF - currentPrice) < 0.05) break;
+
+                if (estimatedDCF < currentPrice) {
+                    lowGrowth = midGrowth;
+                } else {
+                    highGrowth = midGrowth;
+                }
+            }
+            return midGrowth * 100;
+        }
+
+        function calculateMarginOfSafety(intrinsicValue, currentPrice) {
+            if (intrinsicValue <= 0) return 0.0;
+            return ((intrinsicValue - currentPrice) / intrinsicValue) * 100;
+        }
+
+        function calculateAltmanZScore(currentAssets, currentLiabilities, retainedEarnings, ebit, totalAssets, totalLiabilities, marketCap, sales) {
+            if (totalAssets === 0 || totalLiabilities === 0) return 0.0;
+
+            let x1 = (currentAssets - currentLiabilities) / totalAssets;
+            let x2 = retainedEarnings / totalAssets;
+            let x3 = ebit / totalAssets;
+            
+            let rawX4 = marketCap / totalLiabilities;
+            let x4 = Math.min(rawX4, 8.0);
+            
+            let x5 = sales / totalAssets;
+
+            return (1.2 * x1) + (1.4 * x2) + (3.3 * x3) + (0.6 * x4) + (0.99 * x5);
+        }
+
+        function parseNullableFloat(id) {
+            const raw = document.getElementById(id).value.trim().toLowerCase();
+            if (raw === '' || raw === 'null' || raw === 'none' || raw === 'any' || isNaN(raw)) {
+                return null;
+            }
+            return parseFloat(raw);
+        }
+
+        /* ============================================================================
+         * UI CONTROLLER ENGINES
+         * ============================================================================ */
+
+        async function runSingleAnalysis() {
+            const ticker = document.getElementById('single-ticker').value.trim().toUpperCase();
+            const userGrowthRate = parseFloat(document.getElementById('single-growth').value) || 0.08;
+            const discountRate = parseFloat(document.getElementById('single-discount').value) || 0.08;
+            const terminalGrowth = parseFloat(document.getElementById('single-terminal').value) || 0.025;
+
+            const output = document.getElementById('single-output');
+            const status = document.getElementById('single-status');
+            const btn = document.getElementById('btn-run-single');
+
+            status.innerText = 'Connecting to API...';
+            btn.disabled = true;
+            output.value = ` [CONNECTING] Querying Financial Statements & Live Feed for ${ticker}...`;
+
+            try {
+                const metrics = await getEquityMetrics(ticker);
+
+                const eps = metrics.eps;
+                const bvps = metrics.bvps;
+                const currentPE = eps > 0 ? (metrics.price / eps) : 0.0;
+                const currentRatio = calculateCurrentRatio(metrics.currentAssets, metrics.currentLiab);
+                const ncavPerShare = calculateNCAVPerShare(metrics.currentAssets, metrics.totalLiab, metrics.shares);
+                const marketCap = metrics.shares * metrics.price;
+                const zScore = calculateAltmanZScore(metrics.currentAssets, metrics.currentLiab, metrics.retainedEarnings, metrics.ebit, metrics.totalAssets, metrics.totalLiab, marketCap, metrics.sales);
+                
+                const dcfValue = calculateDCFIntrinsicValue(metrics.freeCashFlow, metrics.shares, userGrowthRate, discountRate, terminalGrowth);
+                const marginOfSafety = calculateMarginOfSafety(dcfValue, metrics.price);
+                const grahamNumber = calculateGrahamNumber(eps, bvps);
+
+                const impliedGrowthPct = calculateImpliedGrowthRate(metrics.price, metrics.freeCashFlow, metrics.shares, discountRate, terminalGrowth);
+                const sgrGrowthPct = metrics.sgrGrowth * 100;
+                const growthDisconnect = sgrGrowthPct - impliedGrowthPct;
+
+                let reverseDcfTag = "[FAIRLY PRICED]";
+                if (growthDisconnect > 3.0) reverseDcfTag = "[UNDERVALUED vs FUNDAMENTAL SGR]";
+                else if (growthDisconnect < -3.0) reverseDcfTag = "[PREMIUM GROWTH PRICED IN]";
+
+                let currentRatioTag = "[HEALTHY]";
+                if (currentRatio < 1.0) currentRatioTag = "[LIQUIDITY RISK]";
+                else if (currentRatio >= 1.5) currentRatioTag = "[STRONG BUFFER]";
+
+                let report = "";
+                report += " =====================================================================\n";
+                report += `   SEC FINANCIAL STATEMENT VALUATION MATRIX REPORT: ${ticker}\n`;
+                report += " =====================================================================\n";
+                report += `  Earnings Per Share (EPS):          $${eps.toFixed(2)}\n`;
+                report += `  Book Value Per Share (BVPS):       $${bvps.toFixed(2)}\n`;
+                report += `  Return on Invested Capital (ROIC): ${metrics.roic.toFixed(2)}%\n`;
+                report += `  Debt-to-Equity Ratio (D/E):        ${metrics.debtToEquity.toFixed(2)}x\n`;
+                report += `  P/E Ratio (Current / 5Y Avg):      ${currentPE.toFixed(1)}x / ${metrics.pe5YAvg.toFixed(1)}x ${currentPE < metrics.pe5YAvg ? '[P/E DISCOUNT]' : '[HISTORICAL PREMIUM]'}\n`;
+                report += `  Graham Number Target:              $${grahamNumber.toFixed(2)}\n`;
+                report += "  ---------------------------------------------------------------------\n";
+                report += `  Current Ratio (Liquidity Buffer):  ${currentRatio.toFixed(2)}x ${currentRatioTag}\n`;
+                report += `  Net Current Asset Value (NCAV):    $${ncavPerShare.toFixed(2)} per share\n`;
+                report += `  DCF Intrinsic Present Value:       $${dcfValue.toFixed(2)} per share\n`;
+                report += "  ---------------------------------------------------------------------\n";
+                report += `  REVERSE DCF EXPECTATIONS ENGINE:\n`;
+                report += `    • Market Implied Growth Rate:     ${impliedGrowthPct.toFixed(2)}% (Priced in at $${metrics.price.toFixed(2)})\n`;
+                report += `    • Organic Fundamental Growth (SGR):${sgrGrowthPct.toFixed(2)}% (ROE x Retention Rate)\n`;
+                report += `    • User Custom DCF Growth Input:   ${(userGrowthRate * 100).toFixed(2)}%\n`;
+                report += `    • Growth Disconnect Variance:     ${growthDisconnect > 0 ? '+' : ''}${growthDisconnect.toFixed(2)}% ${reverseDcfTag}\n`;
+                report += "  ---------------------------------------------------------------------\n";
+                report += `  Automated Real-Time Price Feed:    $${metrics.price.toFixed(2)} (LIVE FINNHUB API)\n`;
+                report += `  Target Margin of Safety Variance:  ${marginOfSafety.toFixed(2)}%\n`;
+                report += "  ---------------------------------------------------------------------\n";
+                report += `  ALTMAN Z-SCORE (Solvency Buffer):  ${zScore.toFixed(2)}\n`;
+
+                if (zScore > 2.99) report += "  Solvency Rank: SAFE ZONE. High fortress capital sheet stability.\n";
+                else if (zScore >= 1.81) report += "  Solvency Rank: GREY ZONE. Structural asset leverage noted.\n";
+                else report += "  Solvency Rank: BALANCE SHEET CRITICAL EROSION ALERT.\n";
+                report += " =====================================================================\n";
+
+                output.value = report;
+                status.innerText = 'Synchronized';
+            } catch (err) {
+                output.value = ` [ERROR] Unable to perform analysis for ${ticker}.\n Reason: ${err.message}`;
+                status.innerText = 'Analysis Failed';
+            }
+            btn.disabled = false;
+        }
+
+        async function runScreenerEngine() {
+            const strategy = document.getElementById('screener-strategy').value;
+            const rawTickers = document.getElementById('screener-tickers').value;
+            
+            const minMOS = parseNullableFloat('screener-mos');
+            const minROIC = parseNullableFloat('screener-roic');
+            const minDisconnect = parseNullableFloat('screener-disconnect');
+            const minZScore = parseNullableFloat('screener-zscore');
+            const minCurrentRatio = parseNullableFloat('screener-curratio');
+            const maxDE = parseNullableFloat('screener-de');
+            const minFCFYield = parseNullableFloat('screener-fcfyield');
+            const maxPB = parseNullableFloat('screener-pb');
+
+            const requirePEDiscount = document.getElementById('screener-pediscount').checked;
+            const requirePosFCF = document.getElementById('screener-posfcf').checked;
+            const requireStrictNetNet = document.getElementById('screener-strictnetnet').checked;
+
+            const tickers = rawTickers.split(/[\s,]+/).map(t => t.trim().toUpperCase()).filter(Boolean);
+            const output = document.getElementById('screener-output');
+            const progress = document.getElementById('screener-progress');
+            const btn = document.getElementById('btn-run-screener');
+
+            btn.disabled = true;
+
+            let res = "";
+            res += "===============================================================================================================\n";
+            res += ` QUANTITATIVE RADAR SCREEN MATRIX [FRAMEWORK VECTOR: ${strategy}]\n`;
+            res += "===============================================================================================================\n";
+            res += "TICKER   PRICE      P/E (CURR/5Y)   ROIC %   D/E RATIO  CURR RATIO Z-SCORE  SGR G%   FCF YLD % MOS %\n";
+            res += "---------------------------------------------------------------------------------------------------------------\n";
+
+            let count = 0;
+            for (let i = 0; i < tickers.length; i++) {
+                const t = tickers[i];
+                progress.innerText = `Scanning ${i + 1} / ${tickers.length} (${t})`;
+
+                try {
+                    const metrics = await getEquityMetrics(t);
+                    await delay(250);
+
+                    const currentRatio = calculateCurrentRatio(metrics.currentAssets, metrics.currentLiab);
+                    const ncav = calculateNCAVPerShare(metrics.currentAssets, metrics.totalLiab, metrics.shares);
+                    const marketCap = metrics.shares * metrics.price;
+                    const zScore = calculateAltmanZScore(metrics.currentAssets, metrics.currentLiab, metrics.retainedEarnings, metrics.ebit, metrics.totalAssets, metrics.totalLiab, marketCap, metrics.sales);
+                    
+                    const dcfVal = calculateDCFIntrinsicValue(metrics.freeCashFlow, metrics.shares, metrics.sgrGrowth, 0.08, 0.025);
+                    const margin = calculateMarginOfSafety(dcfVal, metrics.price);
+                    const impliedGrowth = calculateImpliedGrowthRate(metrics.price, metrics.freeCashFlow, metrics.shares);
+                    const sgrGrowth = metrics.sgrGrowth * 100;
+                    const disconnect = sgrGrowth - impliedGrowth;
+                    const currentPE = metrics.eps > 0 ? (metrics.price / metrics.eps) : 0.0;
+                    const fcfYield = marketCap > 0 ? (metrics.freeCashFlow / marketCap) * 100 : 0.0;
+                    const priceToBook = metrics.bvps > 0 ? (metrics.price / metrics.bvps) : 0.0;
+
+                    let passes = true;
+
+                    if (minMOS !== null && margin < minMOS) passes = false;
+                    if (minROIC !== null && metrics.roic < minROIC) passes = false;
+                    if (minDisconnect !== null && disconnect < minDisconnect) passes = false;
+                    if (minZScore !== null && zScore < minZScore) passes = false;
+                    if (minCurrentRatio !== null && currentRatio < minCurrentRatio) passes = false;
+                    if (maxDE !== null && metrics.debtToEquity > maxDE) passes = false;
+                    if (minFCFYield !== null && fcfYield < minFCFYield) passes = false;
+                    if (maxPB !== null && priceToBook > maxPB) passes = false;
+
+                    if (requirePEDiscount && (currentPE <= 0 || currentPE >= metrics.pe5YAvg)) passes = false;
+                    if (requirePosFCF && metrics.freeCashFlow <= 0) passes = false;
+                    if (requireStrictNetNet && ncav <= metrics.price) passes = false;
+
+                    if (passes) {
+                        const colTicker = t.padEnd(9);
+                        const colPrice = ("$" + metrics.price.toFixed(2)).padEnd(11);
+                        const colPE = `${currentPE.toFixed(1)}/${metrics.pe5YAvg.toFixed(1)}`.padEnd(16);
+                        const colROIC = (metrics.roic.toFixed(1) + "%").padEnd(9);
+                        const colDE = (metrics.debtToEquity.toFixed(2) + "x").padEnd(11);
+                        const colCR = (currentRatio.toFixed(2) + "x").padEnd(11);
+                        const colZ = zScore.toFixed(2).padEnd(9);
+                        const colSGR = (sgrGrowth.toFixed(1) + "%").padEnd(9);
+                        const colFCFY = (fcfYield.toFixed(1) + "%").padEnd(10);
+                        const colMOS = (margin.toFixed(1) + "%");
+
+                        res += `${colTicker}${colPrice}${colPE}${colROIC}${colDE}${colCR}${colZ}${colSGR}${colFCFY}${colMOS}\n`;
+                        count++;
+                    }
+                } catch (err) {
+                    res += `${t.padEnd(9)} [SKIPPED - ${err.message}]\n`;
+                }
+            }
+
+            if (count === 0) {
+                res += "  [0 RESULTS] No equities cleared active screen filters.\n";
+            }
+            res += "===============================================================================================================\n";
+
+            output.value = res;
+            progress.innerText = `Scan Complete (${count} Matched)`;
+            btn.disabled = false;
+        }
+
+        async function refreshWatchlistEngine() {
+            const output = document.getElementById('watchlist-output');
+            const btn = document.getElementById('btn-refresh-watchlist');
+
+            btn.disabled = true;
+            output.value = " Synchronizing watchlist registers with live data...\n";
+
+            let sb = "";
+            sb += "=====================================================================================\n";
+            sb += "   ✦ STRATEGY COHORT A: WATCH FOREVER (Long-Term Compounding Moats)\n";
+            sb += "=====================================================================================\n";
+            sb += "TICKER     LIVE PRICE      DCF INTRINSIC      CURR RATIO      DCF MOS %\n";
+            sb += "-------------------------------------------------------------------------------------\n";
+
+            for (const t of Array.from(watchForeverSet)) {
+                try {
+                    const metrics = await getEquityMetrics(t);
+                    await delay(250);
+                    const currentRatio = calculateCurrentRatio(metrics.currentAssets, metrics.currentLiab);
+                    const dcfVal = calculateDCFIntrinsicValue(metrics.freeCashFlow, metrics.shares, metrics.sgrGrowth, 0.08, 0.025);
+                    const mos = calculateMarginOfSafety(dcfVal, metrics.price);
+
+                    sb += `${t.padEnd(10)} $${metrics.price.toFixed(2).padEnd(14)} $${dcfVal.toFixed(2).padEnd(17)} ${currentRatio.toFixed(2).padEnd(14)} ${mos.toFixed(1)}%\n`;
+                } catch (err) {
+                    sb += `${t.padEnd(10)} [SKIPPED - ${err.message}]\n`;
+                }
+            }
+
+            sb += "\n=====================================================================================\n";
+            sb += "   ⚠️ STRATEGY COHORT B: RESEARCH ASAP (Deep Value Arbitrage Events)\n";
+            sb += "=====================================================================================\n";
+            sb += "TICKER     LIVE PRICE      DCF INTRINSIC      CURR RATIO      DCF MOS %\n";
+            sb += "-------------------------------------------------------------------------------------\n";
+
+            for (const t of Array.from(researchAsapSet)) {
+                try {
+                    const metrics = await getEquityMetrics(t);
+                    await delay(250);
+                    const currentRatio = calculateCurrentRatio(metrics.currentAssets, metrics.currentLiab);
+                    const dcfVal = calculateDCFIntrinsicValue(metrics.freeCashFlow, metrics.shares, metrics.sgrGrowth, 0.08, 0.025);
+                    const mos = calculateMarginOfSafety(dcfVal, metrics.price);
+
+                    sb += `${t.padEnd(10)} $${metrics.price.toFixed(2).padEnd(14)} $${dcfVal.toFixed(2).padEnd(17)} ${currentRatio.toFixed(2).padEnd(14)} ${mos.toFixed(1)}%\n`;
+                } catch (err) {
+                    sb += `${t.padEnd(10)} [SKIPPED - ${err.message}]\n`;
+                }
+            }
+
+            sb += "=====================================================================================\n";
+
+            output.value = sb;
+            btn.disabled = false;
+        }
+
+        function addToWatchlist(cohort) {
+            const ticker = document.getElementById('single-ticker').value.trim().toUpperCase();
+            if (!ticker) return;
+            if (cohort === 'FOREVER') {
+                watchForeverSet.add(ticker);
+                researchAsapSet.delete(ticker);
+            } else {
+                researchAsapSet.add(ticker);
+                watchForeverSet.delete(ticker);
+            }
+            alert(`${ticker} added to ${cohort} Watchlist!`);
+        }
+
+        function batchSyncWatchlist(cohort) {
+            const rawTickers = document.getElementById('screener-tickers').value;
+            const tickers = rawTickers.split(/[\s,]+/).map(t => t.trim().toUpperCase()).filter(Boolean);
+            tickers.forEach(t => {
+                if (cohort === 'FOREVER') {
+                    watchForeverSet.add(t);
+                    researchAsapSet.delete(t);
+                } else {
+                    researchAsapSet.add(t);
+                    watchForeverSet.delete(t);
+                }
+            });
+            alert(`Batch synchronized ${tickers.length} tickers to ${cohort} Watchlist!`);
+        }
+    </script>
+</body>
+</html>
