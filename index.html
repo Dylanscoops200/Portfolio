@@ -299,6 +299,22 @@
                 techStack: ['HTML', 'Tailwind CSS', 'JavaScript'],
                 githubUrl: 'ValueInvestingApp.html'
             },
+            {
+                id: 'pascack-planner',
+                title: 'Pascack Planner',
+                category: 'web',
+                course: 'Personal Project',
+                shortDesc: 'A student-friendly course planner for exploring classes and mapping a four-year pathway.',
+                fullDesc: 'Pascack Planner brings course exploration and long-term planning together. Students can search the course catalog, build and compare four-year pathway maps, and keep class history.',
+                highlights: [
+                    'Explore and filter the full course catalog',
+                    'Build and compare named four-year pathway maps',
+                    'Track completed courses and see estimated graduation progress',
+                    'Optional account sync for plans and student records'
+                ],
+                techStack: ['HTML', 'CSS', 'JavaScript', 'Supabase'],
+                githubUrl: 'https://butterflie62.github.io/Pascack-Planner/'
+            },
             
             {
                 id: 'python-arcade-game',
@@ -356,7 +372,7 @@ function createProjectCardHTML(p) {
     ).join('');
 
     // Check if project links directly to a standalone app page
-    const isApp = p.id === 'binary-converter' || p.id === 'value-investing-app';
+    const isApp = p.id === 'binary-converter' || p.id === 'value-investing-app' || p.id === 'pascack-planner';
     const actionButton = isApp
         ? `<a href="${p.githubUrl}" class="text-xs text-sage-300 hover:underline flex items-center gap-1 font-mono">Open App &rarr;</a>`
         : `<button onclick="openProjectModal('${p.id}')" class="text-xs text-sage-300 hover:underline flex items-center gap-1 font-mono">View details &rarr;</button>`;
